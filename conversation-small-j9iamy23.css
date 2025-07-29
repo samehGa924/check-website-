@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>فحص أمان المواقع | Sameh</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap">
+  <style>
+    body {
+      background-color: #000;
+      color: #00ff00;
+      font-family: 'Share Tech Mono', monospace;
+      padding: 20px;
+      min-height: 100vh;
+    }
+    input, button {
+      background: #111;
+      border: 1px solid #00ff00;
+      color: #00ff00;
+      padding: 10px;
+      width: 100%;
+      margin-bottom: 10px;
+      font-family: inherit;
+    }
+    button:hover {
+      background-color: #003300;
+      cursor: pointer;
+    }
+    #result {
+      white-space: pre-wrap;
+      margin-top: 20px;
+      min-height: 60px;
+    }
+    body::after {
+      content: "Sameh Gamil Mohammad";
+      position: fixed;
+      bottom: 10px;
+      left: 10px;
+      opacity: 0.08;
+      font-size: 2.5rem;
+      pointer-events: none;
+      color: #00ff00;
+      z-index: 9999;
+      text-shadow: 0 0 10px #00ff00;
+    }
+    footer {
+      margin-top: 50px;
+      text-align: center;
+      color: #00ff00;
+      font-size: 0.9rem;
+    }
+    ::selection {
+      background: #00ff00;
+      color: #000;
+    }
+  </style>
+</head>
+<body>
+  <h1 style="font-size: 1.8rem;">[ أداة فحص الثغرات الأمنية للمواقع 🕵️‍♂️ ]</h1>
+  <code>تم التصميم بواسطة Sameh Gamil Mohammad</code>
+  <br><br>
+  <input id="domain" placeholder="اكتب رابط الموقع (مثلاً: example.com)">
+  <button onclick="scanSite()">ابدأ الفحص</button>
+  <div id="result">⬛ انتظر النتيجة بعد النقر أعلاه...</div>
+
+  <footer>📞 للدعم: 8446412473 | ✉️ samehgamil250@gmail.com</footer>
+
+  <script>
+    async function scanSite() {
+      const domain = document.getElementById('domain').value.trim();
+      const resultDiv = document.getElementById('result');
+      if (!domain) {
+        resultDiv.innerText = "⚠️ يرجى كتابة اسم الموقع أولاً.";
+        return;
+      }
+      resultDiv.innerText = "⌛ جارٍ الفحص...";
+
+      try {
+        const res = await fetch(`https://api.ssllabs.com/api/v3/analyze?host=${domain}`);
+        const data = await res.json();
+        if (data.status === "READY" && data.endpoints && data.endpoints.length > 0) {
+          const grade = data.endpoints[0].grade || "غير محدد";
+          let msg = `📡 التقييم الأمني للموقع: ${grade}\n`;
+
+          const hints = {
+            "A+": "✅ ممتاز جداً. لا حاجة لإجراء.",
+            "A": "✅ ممتاز. استمر في التحديث.",
+            "B": "🟡 جيد، هناك بعض التحسينات الممكنة.",
+            "C": "🔸 متوسط. يفضل تحسين الإعدادات.",
+            "F": "❗ خطر عالي. SSL قديم أو ثغرات معروفة.",
+            "T": "⚠️ شهادة غير موثوقة أو منتهية.",
+            "غير محدد": "لم يتم تحديد الدرجة، افحص الإعدادات يدويًا."
+          };
+
+          msg += `💡 التوصية: ${hints[grade] || "راجع الشهادة والإعدادات يدويًا."}`;
+          resultDiv.innerText = msg;
+        } else if (data.status === "IN_PROGRESS"){
+          resultDiv.innerText = "🕓 التحليل قيد التنفيذ، حاول ثانية بعد قليل.";
+        } else {
+          resultDiv.innerText = "❌ تعذر جلب النتائج. تحقق من صحة اسم الموقع أو حاول لاحقًا.";
+        }
+      } catch (e) {
+        resultDiv.innerText = "❌ فشل الاتصال. تحقق من الرابط أو حاول لاحقاً.";
+      }
+    }
+  </script>
+</body>
+</html>
