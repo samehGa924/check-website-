@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify CSS file exists
+        run: |
+          test -f conversation-small-j9iamy23.css || { echo "ERROR: CSS file missing"; exit 1; }
+          echo "CSS file present"
+
+      - name: Check for secrets
+        run: |
+          if grep -iE 'password|secret|token|api_key|private_key' conversation-small-j9iamy23.css README.md; then
+            echo "ERROR: Potential secrets found"
+            exit 1
+          fi
+          echo "No secrets found"
